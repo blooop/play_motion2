@@ -22,10 +22,15 @@
 
 #include "play_motion2/types.hpp"
 
+#ifdef MOVEIT_VERSION_MINOR
 #if MOVEIT_VERSION_MINOR < 7
 #include "moveit/move_group_interface/move_group_interface.h"
 #else
 #include "moveit_ros_planning_interface/moveit/move_group_interface/move_group_interface.hpp"
+#endif
+#else
+// Default to older header if MoveIt version is not defined
+#include "moveit/move_group_interface/move_group_interface.h"
 #endif
 
 #include "rclcpp_action/client_goal_handle.hpp"

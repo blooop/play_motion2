@@ -44,6 +44,7 @@
   <test_depend>ament_lint_common</test_depend>
 
   <test_depend>controller_interface</test_depend>
+  <test_depend>generate_parameter_library</test_depend>
   <test_depend>controller_manager</test_depend>
   <test_depend>hardware_interface</test_depend>
   <test_depend>joint_state_broadcaster</test_depend>

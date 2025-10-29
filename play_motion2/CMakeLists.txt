@@ -6,8 +6,12 @@ add_compile_options(-Wno-cpp)
 find_package(ament_cmake_auto REQUIRED)
 find_package(ament_cmake_python REQUIRED)
 ament_auto_find_build_dependencies()
-add_compile_definitions(MOVEIT_VERSION_MAJOR=${moveit_ros_planning_interface_VERSION_MAJOR})
-add_compile_definitions(MOVEIT_VERSION_MINOR=${moveit_ros_planning_interface_VERSION_MINOR})
+if(moveit_ros_planning_interface_VERSION_MAJOR)
+  add_compile_definitions(MOVEIT_VERSION_MAJOR=${moveit_ros_planning_interface_VERSION_MAJOR})
+endif()
+if(moveit_ros_planning_interface_VERSION_MINOR)
+  add_compile_definitions(MOVEIT_VERSION_MINOR=${moveit_ros_planning_interface_VERSION_MINOR})
+endif()
 add_compile_definitions(RCLCPP_VERSION_MAJOR=${rclcpp_VERSION_MAJOR})
 
 ament_auto_add_executable(play_motion2_node
@@ -34,6 +38,7 @@ ament_python_install_package(${PROJECT_NAME})
 if(BUILD_TESTING)
   ament_auto_find_test_dependencies()
   ament_lint_auto_find_test_dependencies()
+  find_package(generate_parameter_library QUIET)
 
   # rrbot_system
   ament_auto_add_library(rrbot_system SHARED
@@ -48,26 +53,30 @@ if(BUILD_TESTING)
   pluginlib_export_plugin_description_file(hardware_interface test/rrbot/rrbot_system.xml)
 
   # passthrough_controller
-  generate_parameter_library(passthrough_controller_parameters
-    test/controllers/src/passthrough_controller_parameters.yaml
-  )
-  add_library(passthrough_controller SHARED
-    test/controllers/src/passthrough_controller.cpp
-  )
+  if(generate_parameter_library_FOUND)
+    generate_parameter_library(passthrough_controller_parameters
+      test/controllers/src/passthrough_controller_parameters.yaml
+    )
+    add_library(passthrough_controller SHARED
+      test/controllers/src/passthrough_controller.cpp
+    )
 
-  add_compile_definitions(HARDWARE_INTERFACE_VERSION_MAJOR=${hardware_interface_VERSION_MAJOR})
-  target_link_libraries(passthrough_controller
-    passthrough_controller_parameters
-    controller_interface::controller_interface
-    realtime_tools::realtime_tools
-    realtime_tools::thread_priority
-  )
-  pluginlib_export_plugin_description_file(controller_interface test/controllers/passthrough_controller.xml)
+    add_compile_definitions(HARDWARE_INTERFACE_VERSION_MAJOR=${hardware_interface_VERSION_MAJOR})
+    target_link_libraries(passthrough_controller
+      passthrough_controller_parameters
+      controller_interface::controller_interface
+      realtime_tools::realtime_tools
+      realtime_tools::thread_priority
+    )
+    pluginlib_export_plugin_description_file(controller_interface test/controllers/passthrough_controller.xml)
 
-  install(
-    TARGETS passthrough_controller
-    DESTINATION lib
-  )
+    install(
+      TARGETS passthrough_controller
+      DESTINATION lib
+    )
+  else()
+    message(WARNING "generate_parameter_library not found, skipping passthrough_controller build")
+  endif()
 
   # motion_loader_test
   ament_auto_add_gtest(motion_loader_test
